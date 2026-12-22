@@ -1,0 +1,28 @@
+syntax = "proto3";
+package dsm;
+
+message PageReq    { uint64 page = 1; uint64 node = 2; }
+message PageReply  { bytes data = 1; }
+message AllocReq   { string name = 1; uint64 size = 2; }
+message AllocReply { uint64 addr = 1; }
+message SegReq     { uint64 start = 1; uint64 size = 2; uint64 node = 3; }
+message SegReply   { bool first = 1; }
+message Ack        {}
+
+// node -> directory
+service Directory {
+  rpc ReadRequest     (PageReq)  returns (PageReply);
+  rpc WriteRequest    (PageReq)  returns (PageReply);
+  rpc ReleaseLock     (PageReq)  returns (Ack);
+  rpc Alloc           (AllocReq) returns (AllocReply);
+  rpc RegisterSegment (SegReq)   returns (SegReply);
+}
+
+message ForwardReq    { uint64 page = 1; }
+message InvalidateReq { uint64 page = 1; bool send_data = 2; } 
+
+// directory -> node, and node -> node
+service Node {
+  rpc ForwardRead (ForwardReq)    returns (PageReply);
+  rpc Invalidate  (InvalidateReq) returns (PageReply);
+}

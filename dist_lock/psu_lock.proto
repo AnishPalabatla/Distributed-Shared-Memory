@@ -1,0 +1,21 @@
+syntax = "proto3";
+package lock;
+
+message LockReq {
+  uint32 lockno = 1;
+  uint64 seqno  = 2;
+  uint32 node   = 3;
+}
+
+message LockReply {
+  uint32 lockno = 1;
+  uint32 node   = 2;
+}
+
+message Ack {}
+
+//two becuase: 2*(n-1) messages for each lock request
+service LockService {
+  rpc RecvRequest (LockReq)   returns (Ack);
+  rpc RecvReply   (LockReply) returns (Ack);
+}
